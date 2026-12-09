@@ -32,7 +32,7 @@ function renderPost(id) {
     view.innerHTML = `<article class="article"><h1>المقال غير موجود</h1><p>يمكن انحذف أو الرابط غلط.</p></article>`;
     return;
   }
-  document.title = post.title + " | مدونتي";
+  document.title = post.title + " | نواف";
   view.innerHTML = `
     <a href="#/" class="btn back">→ رجوع</a>
     <article class="article">
@@ -51,7 +51,7 @@ function coverHTML(a) {
 }
 
 function renderAudio() {
-  document.title = "صوتيات | مدونتي";
+  document.title = "صوتيات | نواف";
   view.innerHTML = `
     <h1 class="page-title">صوتيات</h1>
     <p class="page-intro">هنا جمعٌ من أشياء صوتية أعجبتني، إما درس أو شعر أو وعظ وغيرها.</p>
@@ -75,14 +75,14 @@ function renderAudio() {
 }
 
 function renderAbout() {
-  document.title = "عنّي | مدونتي";
+  document.title = "عنّي | نواف";
   view.innerHTML = el("about-page").innerHTML;
 }
 
 function route() {
   const parts = location.hash.replace(/^#\/?/, "").split("/");
   const page = parts[0] || "home";
-  document.title = "مدونتي";
+  document.title = "نواف";
 
   if (page === "post") renderPost(decodeURIComponent(parts[1] || ""));
   else if (page === "audio") renderAudio();
@@ -198,7 +198,7 @@ function playTrack(id) {
     if ("mediaSession" in navigator) {
       navigator.mediaSession.metadata = new MediaMetadata({
         title: track.title,
-        artist: track.subtitle || "مدونتي",
+        artist: track.subtitle || "نواف",
         artwork: track.cover ? [{ src: track.cover }] : [],
       });
     }
