@@ -1,8 +1,8 @@
 /* ===== الألوان ===== */
-/* لوحة الألوان: خوخي #f5b9a5 · خلفية فاتحة #f4f3ef · أزرق فاتح #a8c8e2 · أزرق #5e9bc7 */
+/* لوحة الألوان: خوخي #f5b9a5 · خلفية بيضاء #ffffff · أزرق فاتح #a8c8e2 · أزرق #5e9bc7 */
 :root {
-  --bg: #f4f3ef;
-  --panel: #f4f3ef;
+  --bg: #ffffff;
+  --panel: #ffffff;
   --line: #a8c8e2;
   --text: #22374b;
   --muted: #494c8e;
@@ -360,7 +360,7 @@ a { color: inherit; text-decoration: none; }
 .all-posts:hover { text-decoration: underline; }
 
 /* ===== عام ===== */
-:root { --raised: #fbfbf9; }
+:root { --raised: #ffffff; }
 :root[data-theme="dark"] { --raised: #26384a; }
 
 [hidden] { display: none !important; }
