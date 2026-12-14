@@ -1,12 +1,5 @@
-// المدونة صفحة وحدة: المحتوى يتبدل بدون إعادة تحميل، عشان الصوت يكمل وأنت تتصفح.
-// الروابط: #/  ·  #/post/<id>  ·  #/audio  ·  #/about
-
-const ICONS = {
-  play: '<svg class="icon fill" viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5Z"/></svg>',
-  pause: '<svg class="icon fill" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1.2"/><rect x="14" y="4" width="4" height="16" rx="1.2"/></svg>',
-  vol: '<svg class="icon" viewBox="0 0 24 24"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6a1.4 1.4 0 0 1-1 .4H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.8"/></svg>',
-  mute: '<svg class="icon" viewBox="0 0 24 24"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6a1.4 1.4 0 0 1-1 .4H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="m22 9-6 6M16 9l6 6"/></svg>',
-};
+// المدونة صفحة وحدة: المحتوى يتبدل بدون إعادة تحميل.
+// الروابط: #/  ·  #/post/<id>  ·  #/about
 
 const el = id => document.getElementById(id);
 const view = el("view");
@@ -33,46 +26,131 @@ function renderPost(id) {
     return;
   }
   document.title = post.title + " | نواف";
+  // الترتيب من الأقدم للأحدث: السابق = الأقدم، التالي = الأحدث
+  const byDate = [...POSTS].sort((a, b) => a.date.localeCompare(b.date));
+  const i = byDate.findIndex(p => p.id === id);
+  const prev = byDate[i - 1], next = byDate[i + 1];
   view.innerHTML = `
-    <a href="#/" class="btn back">→ رجوع</a>
-    <article class="article">
-      <h1>${post.title}</h1>
-      <span class="date">${post.date}</span>
-      ${post.content}
-    </article>`;
+    <article class="article post-page">
+      <header class="post-hero">
+        <span class="post-kicker">مقال</span>
+        <h1>${post.title}</h1>
+        <div class="post-meta">
+          <button class="meta-btn" id="copy-top">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <span>نسخ الرابط</span>
+          </button>
+          <span class="sep">·</span>
+          <span>${arDate(post.date)}</span>
+          <span class="sep">·</span>
+          <span>${readTime(post.content)}</span>
+        </div>
+      </header>
+      <div class="post-body">${post.content}</div>
+      <div class="post-end"></div>
+    </article>
+    <!-- التالي يمين (تقدّم)، مشاركة بالنص، السابق يسار (رجوع) -->
+    <nav class="post-nav">
+      ${next ? `<a class="pn next" href="#/post/${next.id}"><span class="pn-label">→ التالي</span><span class="pn-title">${next.title}</span></a>` : `<span></span>`}
+      ${shareHTML(post)}
+      ${prev ? `<a class="pn prev" href="#/post/${prev.id}"><span class="pn-label">السابق ←</span><span class="pn-title">${prev.title}</span></a>` : `<span></span>`}
+    </nav>
+    <a href="#/" class="all-posts">كل المقالات ←</a>`;
+  wireShare(post);
 }
 
-// الغلاف: الصورة اللي حددتها، أو صورة فيديو يوتيوب، أو غلاف ملوّن بأول حرف
-function coverHTML(a) {
-  const src = a.cover || (a.youtube ? `https://i.ytimg.com/vi/${a.youtube}/mqdefault.jpg` : "");
-  return src
-    ? `<img src="${src}" alt="">`
-    : `<span class="cover-fallback">${a.title.trim().charAt(0)}</span>`;
+// ===== مشاركة المقال =====
+function postLink(post) {
+  return location.href.split("#")[0] + "#/post/" + post.id;
 }
 
-function renderAudio() {
-  document.title = "صوتيات | نواف";
-  view.innerHTML = `
-    <h1 class="page-title">صوتيات</h1>
-    <p class="page-intro">هنا جمعٌ من أشياء صوتية أعجبتني، إما درس أو شعر أو وعظ وغيرها.</p>
-    ${AUDIOS.length ? `<div class="audio-grid">
-      ${AUDIOS.map(a => `
-        <button class="audio-card" data-id="${a.id}">
-          <span class="audio-cover">
-            ${coverHTML(a)}
-            <span class="audio-play">${ICONS.play}</span>
-            <span class="now-badge">يُشغَّل الآن</span>
-          </span>
-          <span class="audio-title">${a.title}</span>
-          <span class="audio-sub">${a.subtitle || ""}</span>
-        </button>`).join("")}
-    </div>` : `<p class="empty">ما فيه صوتيات للحين.</p>`}`;
+function shareHTML(post) {
+  const url = encodeURIComponent(postLink(post));
+  const text = encodeURIComponent(post.title);
+  return `
+    <div class="share">
+      <button class="share-toggle" id="share-toggle" aria-expanded="false">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg>
+        مشاركة
+      </button>
+      <div class="share-menu" id="share-menu" hidden>
+        <button id="share-copy">نسخ الرابط</button>
+        <a target="_blank" rel="noopener" href="https://x.com/intent/post?text=${text}&url=${url}">X</a>
+        <a target="_blank" rel="noopener" href="https://wa.me/?text=${text}%20${url}">واتساب</a>
+        <a target="_blank" rel="noopener" href="https://t.me/share/url?url=${url}&text=${text}">تيليجرام</a>
+        ${navigator.share ? `<button id="share-native">خيارات أخرى…</button>` : ""}
+      </div>
+    </div>`;
+}
 
-  view.querySelectorAll(".audio-card").forEach(card => {
-    card.addEventListener("click", () => playTrack(card.dataset.id));
+// نسخ الرابط: النص يتغير لـ «تم النسخ ✓» ثانيتين
+function copyButton(label, post, btn = label) {
+  btn.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(postLink(post));
+      label.textContent = "تم النسخ ✓";
+    } catch {
+      label.textContent = "ما قدرت أنسخ";
+    }
+    setTimeout(() => (label.textContent = "نسخ الرابط"), 2000);
   });
-  syncCards();
 }
+
+// زر «مشاركة» يفتح قائمة صغيرة، وتنقفل بالضغط برّا أو بزر Esc
+function closeShare() {
+  const menu = el("share-menu");
+  if (menu && !menu.hidden) {
+    menu.hidden = true;
+    el("share-toggle").setAttribute("aria-expanded", false);
+  }
+}
+document.addEventListener("click", closeShare);
+document.addEventListener("keydown", e => e.key === "Escape" && closeShare());
+
+function wireShare(post) {
+  const toggle = el("share-toggle");
+  const menu = el("share-menu");
+  const setOpen = open => {
+    menu.hidden = !open;
+    toggle.setAttribute("aria-expanded", open);
+  };
+  toggle.addEventListener("click", e => {
+    e.stopPropagation();
+    setOpen(menu.hidden);
+  });
+  menu.addEventListener("click", e => e.stopPropagation());
+  menu.querySelectorAll("a").forEach(a => a.addEventListener("click", () => setOpen(false)));
+
+  copyButton(el("share-copy"), post);
+  copyButton(el("copy-top").querySelector("span"), post, el("copy-top"));
+  const native = el("share-native");
+  if (native) native.addEventListener("click", () => {
+    setOpen(false);
+    navigator.share({ title: post.title, url: postLink(post) }).catch(() => {});
+  });
+}
+
+function arDate(d) {
+  return new Date(d + "T12:00:00").toLocaleDateString("ar-u-nu-latn", { day: "numeric", month: "long", year: "numeric" });
+}
+
+function readTime(html) {
+  const words = html.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length;
+  const m = Math.max(1, Math.round(words / 200));
+  if (m === 1) return "قراءة في دقيقة";
+  if (m === 2) return "قراءة في دقيقتين";
+  return `قراءة في ${m} ${m <= 10 ? "دقائق" : "دقيقة"}`;
+}
+
+// شريط تقدّم القراءة أعلى الصفحة (يظهر في صفحة المقال فقط)
+const progress = el("read-progress");
+function updateProgress() {
+  if (progress.hidden) return;
+  const max = document.documentElement.scrollHeight - innerHeight;
+  progress.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 1})`;
+}
+addEventListener("scroll", updateProgress, { passive: true });
+addEventListener("resize", updateProgress);
 
 function renderAbout() {
   document.title = "عنّي | نواف";
@@ -85,7 +163,6 @@ function route() {
   document.title = "نواف";
 
   if (page === "post") renderPost(decodeURIComponent(parts[1] || ""));
-  else if (page === "audio") renderAudio();
   else if (page === "about") renderAbout();
   else renderHome();
 
@@ -94,217 +171,11 @@ function route() {
     a.classList.toggle("active", a.dataset.route === navKey);
   });
   bayt.hidden = page !== "home";
+  progress.hidden = page !== "post";
   window.scrollTo(0, 0);
+  updateProgress();
 }
 
 window.addEventListener("hashchange", route);
 el("year").textContent = new Date().getFullYear();
-
-// ===== المشغّل =====
-// يشغّل نوعين: ملف صوت (audio) أو فيديو يوتيوب (yt) في نافذة صغيرة
-
-const audio = el("audio");
-const player = el("player");
-let current = null;
-let yt = null;          // مشغّل يوتيوب
-let ytApi = null;       // تحميل مكتبة يوتيوب (مرة وحدة)
-let ytTimer = null;
-
-const isYT = () => !!(current && current.youtube);
-
-function fmt(s) {
-  if (!isFinite(s) || s < 0) return "0:00";
-  const m = Math.floor(s / 60);
-  return m + ":" + String(Math.floor(s % 60)).padStart(2, "0");
-}
-
-function showTime(t, d) {
-  el("player-time").textContent = fmt(t);
-  el("player-duration").textContent = fmt(d);
-  el("player-seek").value = d ? (t / d) * 1000 : 0;
-}
-
-function loadYouTubeApi() {
-  if (!ytApi) {
-    ytApi = new Promise(resolve => {
-      window.onYouTubeIframeAPIReady = resolve;
-      const s = document.createElement("script");
-      s.src = "https://www.youtube.com/iframe_api";
-      document.head.appendChild(s);
-    });
-  }
-  return ytApi;
-}
-
-function isPlaying() {
-  if (!current) return false;
-  if (isYT()) return !!(yt && yt.getPlayerState && [1, 3].includes(yt.getPlayerState()));
-  return !audio.paused;
-}
-
-function stopAll() {
-  audio.pause();
-  if (yt && yt.pauseVideo) yt.pauseVideo();
-  clearInterval(ytTimer);
-}
-
-function ytProblem() {
-  el("player-sub").textContent = location.protocol === "file:"
-    ? "يوتيوب يحتاج تفتح المدونة من start.bat"
-    : "تعذّر تشغيل الفيديو";
-}
-
-function playTrack(id) {
-  const track = AUDIOS.find(a => a.id === id);
-  if (!track) return;
-  if (current && current.id === id) { togglePlay(); return; }
-
-  stopAll();
-  current = track;
-
-  el("player-cover").innerHTML = coverHTML(track);
-  el("player-title").textContent = track.title;
-  el("player-sub").textContent = track.subtitle || "";
-  showTime(0, 0);
-  player.classList.toggle("has-video", !!track.youtube);
-  player.hidden = false;
-  document.body.classList.add("has-player");
-
-  if (track.youtube) {
-    audio.removeAttribute("src");
-    if (location.protocol === "file:") ytProblem();
-    loadYouTubeApi().then(() => {
-      if (current !== track) return;
-      if (!yt) {
-        yt = new YT.Player("yt-frame", {
-          videoId: track.youtube,
-          playerVars: { autoplay: 1, playsinline: 1, rel: 0 },
-          events: {
-            onReady: e => { applyVolume(); e.target.playVideo(); },
-            onStateChange: syncCards,
-            onError: ytProblem,
-          },
-        });
-      } else {
-        yt.loadVideoById(track.youtube);
-      }
-    });
-    ytTimer = setInterval(() => {
-      if (isYT() && yt && yt.getCurrentTime) showTime(yt.getCurrentTime(), yt.getDuration());
-    }, 500);
-  } else {
-    audio.src = track.src;
-    audio.play().catch(() => {});
-    if ("mediaSession" in navigator) {
-      navigator.mediaSession.metadata = new MediaMetadata({
-        title: track.title,
-        artist: track.subtitle || "نواف",
-        artwork: track.cover ? [{ src: track.cover }] : [],
-      });
-    }
-  }
-  syncCards();
-}
-
-function togglePlay() {
-  if (!current) return;
-  if (isYT()) {
-    if (!yt || !yt.getPlayerState) return;
-    isPlaying() ? yt.pauseVideo() : yt.playVideo();
-  } else {
-    audio.paused ? audio.play().catch(() => {}) : audio.pause();
-  }
-}
-
-function closePlayer() {
-  stopAll();
-  if (yt && yt.stopVideo) yt.stopVideo();
-  audio.removeAttribute("src");
-  audio.load();
-  current = null;
-  player.hidden = true;
-  document.body.classList.remove("has-player");
-  syncCards();
-}
-
-// يحدّث شكل البطاقات وزر المشغّل حسب الشي الشغّال
-function syncCards() {
-  const playing = isPlaying();
-  document.querySelectorAll(".audio-card").forEach(card => {
-    const isCurrent = !!(current && card.dataset.id === current.id);
-    card.classList.toggle("is-current", isCurrent);
-    card.querySelector(".audio-play").innerHTML = isCurrent && playing ? ICONS.pause : ICONS.play;
-  });
-  el("player-play").innerHTML = playing ? ICONS.pause : ICONS.play;
-}
-
-audio.addEventListener("play", syncCards);
-audio.addEventListener("pause", syncCards);
-audio.addEventListener("ended", syncCards);
-audio.addEventListener("loadedmetadata", () => showTime(audio.currentTime, audio.duration));
-audio.addEventListener("timeupdate", () => showTime(audio.currentTime, audio.duration));
-audio.addEventListener("error", () => {
-  if (current && !isYT() && audio.getAttribute("src")) {
-    el("player-sub").textContent = "تعذّر تشغيل الملف — تأكد من المسار";
-  }
-});
-
-el("player-seek").addEventListener("input", e => {
-  const ratio = e.target.value / 1000;
-  if (isYT()) {
-    if (yt && yt.getDuration) yt.seekTo(ratio * yt.getDuration(), true);
-  } else if (audio.duration) {
-    audio.currentTime = ratio * audio.duration;
-  }
-});
-el("player-play").addEventListener("click", togglePlay);
-el("player-close").addEventListener("click", closePlayer);
-
-// مسافة = تشغيل/إيقاف (إذا ما كنت تكتب في حقل)
-document.addEventListener("keydown", e => {
-  if (e.code === "Space" && current && !/INPUT|TEXTAREA|BUTTON/.test(e.target.tagName)) {
-    e.preventDefault();
-    togglePlay();
-  }
-});
-
-if ("mediaSession" in navigator) {
-  navigator.mediaSession.setActionHandler("play", togglePlay);
-  navigator.mediaSession.setActionHandler("pause", togglePlay);
-}
-
-// ===== التحكم بالصوت — المتصفح يتذكر المستوى =====
-let volume = 1;
-let muted = false;
-try {
-  const saved = JSON.parse(localStorage.getItem("volume"));
-  if (saved) { volume = saved.volume; muted = saved.muted; }
-} catch (e) {}
-
-function applyVolume() {
-  const silent = muted || volume === 0;
-  audio.volume = volume;
-  audio.muted = silent;
-  if (yt && yt.setVolume) {
-    yt.setVolume(volume * 100);
-    silent ? yt.mute() : yt.unMute();
-  }
-  el("player-mute").innerHTML = silent ? ICONS.mute : ICONS.vol;
-  el("player-volume").value = silent ? 0 : volume * 100;
-  try { localStorage.setItem("volume", JSON.stringify({ volume, muted })); } catch (e) {}
-}
-
-el("player-volume").addEventListener("input", e => {
-  volume = e.target.value / 100;
-  muted = false;
-  applyVolume();
-});
-el("player-mute").addEventListener("click", () => {
-  if (volume === 0) { volume = 1; muted = false; }
-  else muted = !muted;
-  applyVolume();
-});
-applyVolume();
-
-// أول عرض للصفحة (بعد ما يجهز المشغّل)
 route();

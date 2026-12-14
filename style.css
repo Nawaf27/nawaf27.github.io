@@ -1,8 +1,8 @@
 /* ===== الألوان ===== */
-/* لوحة الألوان: خوخي #f5b9a5 · كريمي #f3efe3 · أزرق فاتح #a8c8e2 · أزرق #5e9bc7 */
+/* لوحة الألوان: خوخي #f5b9a5 · خلفية فاتحة #f4f3ef · أزرق فاتح #a8c8e2 · أزرق #5e9bc7 */
 :root {
-  --bg: #f3efe3;
-  --panel: #f3efe3;
+  --bg: #f4f3ef;
+  --panel: #f4f3ef;
   --line: #a8c8e2;
   --text: #22374b;
   --muted: #494c8e;
@@ -73,7 +73,7 @@ a { color: inherit; text-decoration: none; }
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 1.25rem;
+  font-size: 1.6rem;
   font-weight: 700;
 }
 
@@ -258,7 +258,17 @@ a { color: inherit; text-decoration: none; }
 .feed-item h1 a:hover { color: var(--link); }
 
 /* ===== بيت الشعر ===== */
-.bayt { text-align: center; margin: 3rem auto 4rem; font-family: "Amiri", serif; }
+.bayt { text-align: center; margin: 1rem auto 0; font-family: "Amiri", serif; }
+/* فاصل بسيط بين البيت والمقالات: خط ونقطة صغيرة بلون الشعار */
+.bayt::after {
+  content: "";
+  display: block;
+  height: 8px;
+  margin: 3rem 0 3.5rem;
+  background: radial-gradient(circle, var(--accent) 3px, transparent 3.5px) center / 8px 8px no-repeat,
+              linear-gradient(var(--line), var(--line)) right center / calc(50% - 16px) 1px no-repeat,
+              linear-gradient(var(--line), var(--line)) left center / calc(50% - 16px) 1px no-repeat;
+}
 .bayt p { display: flex; justify-content: center; gap: 3rem; flex-wrap: wrap;
           font-size: clamp(28px, 5vw, 40px); line-height: 1.9; margin: 0; color: #3A2F25; }
 .bayt figcaption { font-size: 18px; color: #7A6A58; margin-top: 1rem; }
@@ -267,230 +277,142 @@ a { color: inherit; text-decoration: none; }
 :root[data-theme="dark"] .bayt p { color: var(--text); }
 :root[data-theme="dark"] .bayt figcaption { color: var(--muted); }
 
-/* ===== صفحة الصوتيات ===== */
-:root { --raised: #fffdf7; }
+/* ===== صفحة المقال المفردة ===== */
+.read-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: right;
+  z-index: 50;
+}
+
+.post-page { animation: post-in 0.5s ease both; }
+@keyframes post-in { from { opacity: 0; transform: translateY(12px); } }
+
+.post-hero {
+  text-align: center;
+  padding: 2.5rem 0 2.75rem;
+  margin-bottom: 2.75rem;
+  border-bottom: 1px solid var(--line);
+}
+.post-kicker {
+  display: inline-block;
+  padding: 2px 14px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+.post-page .post-hero h1 {
+  font-size: clamp(2rem, 6vw, 3rem);
+  line-height: 1.4;
+  margin: 0 0 1rem;
+}
+.post-meta { color: var(--muted); font-size: 0.9rem; display: flex; justify-content: center; gap: 10px; }
+
+.post-body { max-width: 650px; margin: 0 auto; font-size: 1.12rem; line-height: 2.15; }
+.post-body p { margin: 0 0 1.6em; }
+
+/* نهاية المقال: نقطة صغيرة بلون الشعار */
+.post-end { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin: 2.5rem auto 3rem; }
+
+/* السابق / التالي */
+.post-nav {
+  max-width: 650px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 22px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.pn { display: grid; gap: 4px; }
+.pn.prev { text-align: left; }
+.pn-label { color: var(--muted); font-size: 0.85rem; }
+.pn-title { font-weight: 700; font-size: 1.05rem; line-height: 1.6; transition: color 0.15s; }
+.pn:hover .pn-title { color: var(--link); }
+
+/* زر المشاركة بنص الشريط، والقائمة تفتح لفوق */
+.post-nav .share-toggle {
+  padding: 6px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.post-nav .share-toggle:hover,
+.post-nav .share-toggle[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
+.post-nav .share-menu { top: auto; bottom: calc(100% + 8px); right: 50%; transform: translateX(50%); }
+
+.all-posts {
+  display: block;
+  width: fit-content;
+  margin: 28px auto 0;
+  color: var(--link);
+  font-weight: 600;
+}
+.all-posts:hover { text-decoration: underline; }
+
+/* ===== عام ===== */
+:root { --raised: #fbfbf9; }
 :root[data-theme="dark"] { --raised: #26384a; }
 
 [hidden] { display: none !important; }
 
-.page-title { margin: 0; font-size: 1.8rem; line-height: 1.5; }
-.page-intro { margin: 4px 0 28px; color: var(--muted); }
-.btn.back { margin-bottom: 20px; }
+/* ===== مشاركة المقال: زر واحد يفتح قائمة ===== */
+.share { position: relative; display: inline-block; }
 
-.icon.fill { fill: currentColor; stroke: none; }
-
-.audio-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: 28px 20px;
-}
-
-.audio-card {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 0;
-  background: none;
-  border: 0;
-  color: inherit;
+/* أزرار بسيطة بنفس شكل التاريخ ووقت القراءة */
+.meta-btn,
+.share-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font: inherit;
-  text-align: right;
-  cursor: pointer;
-}
-
-.audio-cover {
-  position: relative;
-  display: block;
-  aspect-ratio: 1;
-  margin-bottom: 10px;
-  border-radius: 14px;
-  overflow: hidden;
-  outline: 3px solid transparent;
-  outline-offset: 3px;
-  transition: outline-color 0.2s, transform 0.2s;
-}
-.audio-card:hover .audio-cover { transform: translateY(-3px); }
-.audio-card.is-current .audio-cover { outline-color: var(--link); }
-
-.audio-cover img,
-.cover-fallback {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.cover-fallback {
-  display: grid;
-  place-items: center;
-  background: linear-gradient(135deg, #f5b9a5, #a8c8e2 60%, #5e9bc7);
-  color: #fff;
-  font-family: "Amiri", serif;
-  font-size: 4rem;
-  line-height: 1;
-}
-
-.audio-play {
-  position: absolute;
-  bottom: 10px;
-  left: 10px;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--raised);
-  color: var(--text);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
-  transition: transform 0.15s;
-}
-.audio-card:hover .audio-play { transform: scale(1.08); }
-.audio-play .icon { width: 18px; height: 18px; }
-
-.now-badge {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  padding: 0 10px;
-  border-radius: 999px;
-  background: var(--raised);
-  color: var(--link);
-  font-size: 0.75rem;
-  font-weight: 700;
-  display: none;
-}
-.audio-card.is-current .now-badge { display: block; }
-
-.audio-title { font-weight: 700; font-size: 1.05rem; line-height: 1.5; }
-.audio-sub { color: var(--muted); font-size: 0.85rem; line-height: 1.5; }
-
-/* ===== المشغّل الصغير ===== */
-body.has-player { padding-bottom: 110px; }
-
-.player {
-  position: fixed;
-  bottom: 16px;
-  left: 16px;
-  z-index: 50;
-  width: min(440px, calc(100% - 32px));
-  display: grid;
-  grid-template-columns: 56px 1fr auto auto;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 12px 10px 10px;
-  background: var(--raised);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  box-shadow: 0 12px 32px rgba(34, 55, 75, 0.18);
-  animation: player-in 0.25s ease-out;
-}
-
-@keyframes player-in {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: none; }
-}
-
-.player-cover {
-  width: 56px;
-  height: 56px;
-  border-radius: 10px;
-  overflow: hidden;
-}
-.player-cover img, .player-cover .cover-fallback { width: 100%; height: 100%; object-fit: cover; }
-.player-cover .cover-fallback { font-size: 1.8rem; }
-
-.player-info { min-width: 0; }
-.player-title {
-  font-weight: 700;
-  font-size: 0.95rem;
-  line-height: 1.4;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.player-sub {
-  color: var(--muted);
-  font-size: 0.78rem;
-  line-height: 1.4;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.player-progress {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 4px;
-  color: var(--muted);
-  font-size: 0.7rem;
-  font-variant-numeric: tabular-nums;
-}
-.player-progress input {
-  flex: 1;
-  min-width: 0;
-  height: 4px;
-  accent-color: var(--link);
-  cursor: pointer;
-}
-
-.player-btn {
-  display: grid;
-  place-items: center;
-  border: 0;
-  border-radius: 50%;
-  cursor: pointer;
-  color: inherit;
-}
-.player-play {
-  width: 42px;
-  height: 42px;
-  background: var(--link);
-  color: var(--raised);
-}
-.player-play .icon { width: 18px; height: 18px; }
-.player-close {
-  width: 30px;
-  height: 30px;
-  background: none;
-  color: var(--muted);
-  align-self: start;
-}
-.player-close:hover { color: var(--text); background: var(--accent-soft); }
-
-@media (max-width: 600px) {
-  .audio-grid { grid-template-columns: repeat(2, 1fr); gap: 20px 14px; }
-  .player { left: 12px; right: 12px; bottom: 12px; width: auto; }
-}
-
-/* يوتيوب: الصوت بس — الفيديو يشتغل مخفي ورا الصفحة */
-.player-video {
-  position: fixed;
-  left: 0;
-  bottom: 0;
-  width: 200px;
-  height: 200px;
-  opacity: 0;
-  pointer-events: none;
-  z-index: -1;
-}
-.player-video iframe { width: 100%; height: 100%; border: 0; }
-
-/* التحكم بالصوت */
-.vol-btn {
-  display: grid;
-  place-items: center;
   padding: 0;
-  margin-left: 4px;
-  background: none;
   border: 0;
-  color: var(--muted);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+.meta-btn .icon,
+.share-toggle .icon { width: 14px; height: 14px; }
+.meta-btn:hover,
+.share-toggle:hover, .share-toggle[aria-expanded="true"] { color: var(--accent); }
+
+.share-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 20;
+  min-width: 170px;
+  display: grid;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--raised);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  text-align: right;
+}
+.share-menu button,
+.share-menu a {
+  font: inherit;
+  font-size: 0.92rem;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  text-align: right;
+  text-decoration: none;
   cursor: pointer;
 }
-.vol-btn:hover { color: var(--text); }
-.vol-btn .icon { width: 16px; height: 16px; }
-.player-progress #player-volume { flex: 0 0 60px; }
-
-@media (max-width: 600px) {
-  .player-progress #player-volume { display: none; }
-}
+.share-menu button:hover,
+.share-menu a:hover { background: var(--accent-soft); }
